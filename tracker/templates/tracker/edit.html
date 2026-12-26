@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Activity - LIFELOG AI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5fb;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        h1 {
+            color: #5546d9;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #5546d9;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 15px;
+            color: #5546d9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Edit Activity ✏️</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="text" name="title"
+               value="{{ activity.title }}" required>
+
+        <textarea name="description"
+                  rows="5" required>{{ activity.description }}</textarea>
+
+        <button type="submit">Update Activity</button>
+    </form>
+
+    <a href="/">Back to Dashboard</a>
+</div>
+
+</body>
+</html>

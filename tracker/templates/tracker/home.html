@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIFELOG AI</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+   
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 30px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f5f7fc;
+        color: #1e293b;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    h1 {
+        text-align: center;
+        color: #312e81;
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    h2 {
+        color: #1e293b;
+        font-size: 21px;
+        margin-top: 0;
+    }
+
+    h3 {
+        color: #334155;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #64748b;
+        margin-bottom: 35px;
+        font-size: 15px;
+    }
+
+    .card {
+        background: #ffffff;
+        padding: 28px;
+        margin-bottom: 25px;
+        border-radius: 16px;
+        border: 1px solid #e8edf5;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+        box-shadow: 0 9px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    input, textarea, select {
+        width: 100%;
+        padding: 14px;
+        margin: 9px 0 17px;
+        border: 1px solid #dce3ee;
+        border-radius: 10px;
+        font-size: 15px;
+        background: #fafbff;
+        color: #1e293b;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+        border-color: #6366f1;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    button {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        padding: 13px 23px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #3730a3;
+        transform: translateY(-1px);
+    }
+
+    .expense-button {
+        background: #059669;
+    }
+
+    .expense-button:hover {
+        background: #047857;
+    }
+
+    .delete-button {
+        background: #ef4444;
+    }
+
+    .delete-button:hover {
+        background: #dc2626;
+    }
+
+    .ai-button {
+        background: #7c3aed;
+        padding: 14px 24px;
+        font-size: 15px;
+    }
+
+    .ai-button:hover {
+        background: #6d28d9;
+    }
+
+    .item {
+        padding: 20px;
+        margin: 14px 0;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        background: #fcfdff;
+        transition: 0.2s;
+    }
+
+    .item:hover {
+        border-color: #c7d2fe;
+        background: #f8faff;
+    }
+
+    .edit-link {
+        color: #4f46e5;
+        margin-left: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .edit-link:hover {
+        text-decoration: underline;
+    }
+
+    .amount {
+        color: #059669;
+        font-weight: 700;
+        font-size: 19px;
+    }
+
+    .total-card {
+        text-align: center;
+        background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+        border: none;
+    }
+
+    .total-card h1 {
+        color: #4338ca;
+        font-size: 38px;
+    }
+
+    .month-card {
+        background: #f0f9ff;
+    }
+
+    .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 650px;
+        height: 350px;
+        margin: auto;
+    }
+
+    .ai-card {
+        background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+        border: 1px solid #ddd6fe;
+    }
+
+    .ai-result {
+        background: white;
+        padding: 22px;
+        margin-top: 20px;
+        border-radius: 12px;
+        border-left: 5px solid #7c3aed;
+        line-height: 1.8;
+        white-space: pre-line;
+        color: #334155;
+    }
+
+    @media (max-width: 600px) {
+        body {
+            padding: 12px;
+        }
+
+        h1 {
+            font-size: 27px;
+        }
+
+        .card {
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .chart-container {
+            height: 270px;
+        }
+
+        button {
+            max-width: 100%;
+        }
+
+        .item {
+            padding: 14px;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🌟 LIFELOG AI</h1>
+
+    <p class="subtitle">
+        Manage your daily activities and expenses
+    </p>
+
+    <!-- Total Expense -->
+    <div class="card total-card">
+        <h2>💰 Total Expenses</h2>
+        <h1>₹{{ total_expense }}</h1>
+    </div>
+
+    <!-- Activity Form -->
+    <div class="card">
+        <h2>📝 Add Daily Activity</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="add_activity" value="1">
+
+            <input type="text" name="title"
+                   placeholder="Activity title" required>
+
+            <textarea name="description"
+                      placeholder="Describe your activity"
+                      required></textarea>
+
+            <button type="submit">Add Activity</button>
+        </form>
+    </div>
+
+    <!-- Activity List -->
+    <div class="card">
+        <h2>📋 My Activities</h2>
+
+        {% for activity in activities %}
+            <div class="item">
+                <h3>{{ activity.title }}</h3>
+                <p>{{ activity.description }}</p>
+                <small>{{ activity.date }}</small>
+
+                <form method="POST"
+                      action="{% url 'delete_activity' activity.id %}"
+                      style="display:inline;">
+                    {% csrf_token %}
+                    <button class="delete-button" type="submit">
+                        Delete
+                    </button>
+                </form>
+
+                <a class="edit-link"
+                   href="{% url 'edit_activity' activity.id %}">
+                    Edit
+                </a>
+            </div>
+        {% empty %}
+            <p>No activities added yet.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Expense Form -->
+    <div class="card">
+        <h2>💰 Add Expense</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="add_expense" value="1">
+
+            <input type="text" name="expense_title"
+                   placeholder="Expense name" required>
+
+            <input type="number" name="amount"
+                   placeholder="Amount (₹)"
+                   min="0.01" step="0.01" required>
+
+            <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Education">Education</option>
+                <option value="Bills">Bills</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <button class="expense-button" type="submit">
+                Add Expense
+            </button>
+        </form>
+    </div>
+
+    <!-- Category Summary -->
+    <div class="card">
+        <h2>📊 Category-wise Expense Summary</h2>
+
+        {% for item in category_summary %}
+            <div class="item">
+                <h3>{{ item.category }}</h3>
+                <p class="amount">₹{{ item.total }}</p>
+            </div>
+        {% empty %}
+            <p>No expense summary available.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Category Pie Chart -->
+    <div class="card">
+        <h2>📊 Category-wise Expense Chart</h2>
+
+        <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Monthly Bar Chart -->
+    <div class="card">
+        <h2>📅 Monthly Expense Chart</h2>
+
+        <div class="chart-container">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Monthly Expense Report -->
+    <div class="card month-card">
+        <h2>📅 Monthly Expense Report</h2>
+
+        {% for item in monthly_summary %}
+            <div class="item">
+                <h3>{{ item.month|date:"F Y" }}</h3>
+                <p class="amount">₹{{ item.total }}</p>
+            </div>
+        {% empty %}
+            <p>No monthly expense records available.</p>
+        {% endfor %}
+    </div>
+
+    <!-- AI Expense Insights -->
+    <div class="card ai-card">
+        <h2>🤖 AI Expense Insights</h2>
+
+        <p>
+            Let AI analyze your spending habits
+            and suggest ways to save money.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="generate_insights"
+                   value="1">
+
+            <button class="ai-button" type="submit">
+                ✨ Generate AI Insights
+            </button>
+        </form>
+
+        {% if ai_insights %}
+            <div class="ai-result">
+                <h3>✨ Your AI Analysis</h3>
+
+                <p>{{ ai_insights }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Expense List -->
+    <div class="card">
+        <h2>💳 My Expenses</h2>
+
+        {% for expense in expenses %}
+            <div class="item">
+                <h3>{{ expense.title }}</h3>
+                <p>Category: {{ expense.category }}</p>
+                <p class="amount">₹{{ expense.amount }}</p>
+                <small>{{ expense.date }}</small>
+
+                <a class="edit-link"
+                   href="{% url 'edit_expense' expense.id %}">
+                    Edit Expense
+                </a>
+
+                <form method="POST"
+                      action="{% url 'delete_expense' expense.id %}">
+                    {% csrf_token %}
+                    <button class="delete-button" type="submit">
+                        Delete Expense
+                    </button>
+                </form>
+            </div>
+        {% empty %}
+            <p>No expenses added yet.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- Chart Data -->
+{{ category_chart|json_script:"category-data" }}
+{{ monthly_chart|json_script:"monthly-data" }}
+
+<script>
+    // Category Pie Chart
+    const categoryData = JSON.parse(
+        document.getElementById('category-data').textContent
+    );
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'pie',
+        data: {
+            labels: categoryData.map(item => item.category),
+            datasets: [{
+                data: categoryData.map(item => Number(item.total)),
+                backgroundColor: [
+                    '#3949ab',
+                    '#00897b',
+                    '#ff9800',
+                    '#e53935',
+                    '#8e24aa',
+                    '#039be5'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // Monthly Bar Chart
+    const monthlyData = JSON.parse(
+        document.getElementById('monthly-data').textContent
+    );
+
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: monthlyData.map(item => item.month),
+            datasets: [{
+                label: 'Monthly Expenses (₹)',
+                data: monthlyData.map(item => Number(item.total)),
+                backgroundColor: '#3949ab',
+                borderRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
